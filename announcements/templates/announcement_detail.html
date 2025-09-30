@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}{{ announcement.title }} | Youth Camp{% endblock %}
+
+{% block content %}
+<div class="bg-white p-8 rounded-xl shadow-2xl">
+    <h1 class="text-4xl font-extrabold text-indigo-700 mb-3">{{ announcement.title }}</h1>
+    <p class="text-md text-gray-500 mb-6 border-b pb-4">
+        Posted: {{ announcement.date_posted|date:"M d, Y H:i" }}
+        {% if announcement.event_date %} | Event Date: <span class="font-bold text-indigo-600">{{ announcement.event_date|date:"F j, Y" }}</span>{% endif %}
+    </p>
+
+    <!-- Visible Summary -->
+    <div id="summary-section" class="text-lg text-gray-700 mb-6">
+        <p class="font-semibold mb-2 text-xl">Summary:</p>
+        <p>{{ announcement.summary }}</p>
+    </div>
+    
+    <!-- Collapsible Full Content -->
+    <div id="full-content-section" class="hidden text-lg text-gray-700 mb-6 pt-4 border-t border-gray-200">
+        <p class="font-semibold mb-2 text-xl text-indigo-800">Detailed Information:</p>
+        <!-- The linebreaks filter ensures multi-line content from the admin is formatted correctly -->
+        <p>{{ announcement.full_content|linebreaksbr }}</p>
+    </div>
+
+    <!-- Toggle Button -->
+    <button 
+        id="toggle-button" 
+        class="bg-indigo-500 text-white font-bold py-2 px-4 rounded-full hover:bg-indigo-600 transition-colors shadow-md hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:ring-opacity-50"
+    >
+        Read More
+    </button>
+</div>
+
+<div class="mt-8 text-center">
+    <a href="{% url 'announcements:announcement_list' %}" class="text-indigo-600 hover:text-indigo-800 font-medium inline-flex items-center">
+        &larr; Back to All Announcements
+    </a>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const toggleButton = document.getElementById('toggle-button');
+        const fullContent = document.getElementById('full-content-section');
+        
+        // Initial state check: if full_content is present, show the button
+        if (fullContent) {
+            toggleButton.addEventListener('click', function() {
+                // Toggle the 'hidden' class on the detailed content section
+                const isHidden = fullContent.classList.contains('hidden');
+                
+                if (isHidden) {
+                    // Show the content
+                    fullContent.classList.remove('hidden');
+                    // Update button text
+                    toggleButton.textContent = 'Show Less';
+                    // Optional: Scroll to the new content
+                    fullContent.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                } else {
+                    // Hide the content
+                    fullContent.classList.add('hidden');
+                    // Update button text
+                    toggleButton.textContent = 'Read More';
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}
